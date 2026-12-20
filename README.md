@@ -33,36 +33,6 @@ OpenDOSM parquet  ->  pandas (src/analysis.py)  ->  JSON inside docs/index.html 
 - Population and survey years can differ. The page shows both years.
 - It is not advice to choose a particular shop lot. Use it to shortlist districts to visit.
 
-## Run it on your computer (Windows)
-
-```bat
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python -m pytest -q tests
-python build.py --fetch
-```
-
-Then open `index.html` (in the project's main folder) in your browser. This is the file GitHub Pages shows.
-
-## Put it on GitHub and get a live link
-
-1. On GitHub create a **public** repository named `malaysia-expansion-planner` (no README).
-2. In cmd, inside this folder:
-```bat
-git init
-git add .
-git commit -m "Add district planner"
-git branch -M main
-git remote add origin https://github.com/Dan1elHak1m/malaysia-expansion-planner.git
-git push -u origin main
-```
-3. Repository > **Settings > Pages** > Deploy from a branch > `main` > folder `/ (root)` > Save.
-4. If you did not run `python build.py --fetch` before pushing: **Actions** tab > "Refresh data and rebuild page" > **Run workflow**. Wait for the green tick. The page is built on GitHub's servers with the real data.
-5. Open https://dan1elhak1m.github.io/malaysia-expansion-planner/
-6. On the repository page click the gear next to **About** and paste that link into **Website**. Your portfolio then shows a Live demo button automatically.
-
-If you build on your own computer first, pull before you push again (`git pull`), because the Action also commits.
 
 ## Data
 
