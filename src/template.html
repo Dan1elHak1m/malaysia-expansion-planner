@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where should a new outlet open? | Malaysia district planner</title>
+<meta name="description" content="Interactive district-level market screening for retail and F&B expansion in Malaysia, built from official DOSM open data.">
+<script>(function(){try{var t=localStorage.getItem('mep-theme')||'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--mut:#526077;--line:#DDE5EE;--brand:#0284C7;--soft:#E0F2FE;--ok:#16A34A;--bar:#38A3D8}
+[data-theme=dark]{--bg:#0E1726;--card:#16233A;--ink:#E8EEF7;--mut:#9FB0C8;--line:#243553;--brand:#38BDF8;--soft:#12304A;--ok:#4ADE80;--bar:#38BDF8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{width:min(1120px,92%);margin:0 auto}a{color:var(--brand)}
+header{padding:44px 0 18px}h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.lead{color:var(--mut);max-width:70ch;margin:0}.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.find{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+.find div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:12px 14px;font-size:15px}
+.app{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;margin-bottom:28px}
+.preset{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.preset button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13.5px}
+.preset button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bands{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.bands label{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer}
+.sl{margin:0 0 10px}.sl label{display:flex;justify-content:space-between;font-size:14px}.sl input{width:100%;accent-color:var(--brand)}
+.mut{color:var(--mut);font-size:13.5px}select,input[type=search]{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.bar{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;padding:5px 0;cursor:pointer;font-size:14px}
+.bar:hover{background:var(--soft)}.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--bar);border-radius:7px}.bar b{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th{color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}tr.sel td{background:var(--soft)}
+.det{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}.det div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}.det b{display:block;font-size:18px}
+.scroll{overflow:auto;max-height:420px}.method li{margin-bottom:6px}footer{padding:26px 0 40px;color:var(--mut);font-size:14px}
+@media(max-width:860px){.app{grid-template-columns:1fr}.find{grid-template-columns:1fr}.det{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><div>
+    <p class="mut" style="margin:0 0 6px">Business problem · Retail &amp; F&amp;B expansion</p>
+    <h1>Where should a new outlet open?</h1>
+    <p class="lead">A chain wants to open its next branch in Malaysia. Which of the 160 districts has enough of the right customers <em>with money to spend</em>? Pick a customer type, adjust what matters, and the ranking updates.</p>
+  </div><button class="tbtn" id="theme" type="button">Light / Dark</button></div>
+  <div class="find" id="find"></div>
+</header>
+
+<section class="app" aria-label="District planner">
+  <aside class="card">
+    <h2>Your brand</h2>
+    <div class="preset" id="presets"></div>
+    <h3>Target customers (age)</h3>
+    <div class="bands" id="bands"></div>
+    <h3>What matters (weights)</h3>
+    <div id="weights"></div>
+    <div class="sl"><label><span>Minimum target customers</span><b id="minv"></b></label><input type="range" id="minpop" min="0" max="200000" step="5000"></div>
+    <p class="mut">Minimum filters out tiny districts that look good only because the sample is small.</p>
+    <h3>State</h3>
+    <select id="state"></select>
+    <p class="mut" style="margin:0">Population: <span id="py"></span> estimate. Income, spending, poverty and inequality: <span id="iy"></span> household survey.</p>
+  </aside>
+  <div>
+    <div class="card" style="margin-bottom:20px"><h2>Top 12 districts for this brand</h2><div id="bars"></div></div>
+    <div class="card" style="margin-bottom:20px"><h2 id="dt">Select a district</h2><div id="detail" class="mut">Click a bar or a table row to see its numbers.</div></div>
+    <div class="card"><h2>All districts</h2><input type="search" id="q" placeholder="Search a district"><div class="scroll"><table id="tbl"></table></div></div>
+  </div>
+</section>
+
+<section class="card method" style="margin-bottom:28px">
+  <h2>How the score works</h2>
+  <ol>
+    <li><b>Target customers:</b> people in the age groups you tick, in each district.</li>
+    <li><b>Five signals:</b> target customers, median household income, average household spending, low poverty, and low income inequality (a broader middle class).</li>
+    <li>Each signal is turned into a 0 to 100 rank against all other districts (50 is average). The score is the weighted average of those ranks.</li>
+    <li>Poverty and inequality count in reverse: lower is better.</li>
+  </ol>
+  <h3>Limits (read before using it for a real decision)</h3>
+  <ul>
+    <li>It is a <b>screening tool</b>. It does not know about rent, competitors, foot traffic, or where people shop.</li>
+    <li>Income and spending come from a household survey, so numbers for small districts have wider error.</li>
+    <li>Population and income years differ (see the sidebar). Districts are matched by name.</li>
+    <li>Use it to shortlist districts to visit, not to choose a shop lot.</li>
+  </ul>
+</section>
+<footer>Data: <a href="https://open.dosm.gov.my/">OpenDOSM</a>, Department of Statistics Malaysia, CC BY 4.0 (datasets <code>population_district</code> and <code>hies_district</code>). Built by Daniel Hakim bin Rosli. <a href="https://github.com/Dan1elHak1m/malaysia-expansion-planner">Code on GitHub</a>.</footer>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+"use strict";
+var D=JSON.parse(document.getElementById("data").textContent),M=D.meta,R=D.districts;
+var PRESETS={
+ "Café / F&B (15-39)":{bands:["15-24","25-39"],w:{pop:40,income:30,spend:15,poverty:10,gini:5}},
+ "Family retail (25-59)":{bands:["25-39","40-59"],w:{pop:40,income:25,spend:20,poverty:10,gini:5}},
+ "Premium lifestyle":{bands:["25-39","40-59"],w:{pop:20,income:45,spend:25,poverty:5,gini:5}},
+ "Value / mini-mart":{bands:["15-24","25-39","40-59","60+"],w:{pop:60,income:10,spend:10,poverty:15,gini:5}}
+};
+var LABEL={pop:"Target customers",income:"Median household income",spend:"Household spending",poverty:"Low poverty",gini:"Low inequality"};
+var KEY={pop:["target",1],income:["income_median",1],spend:["expenditure_mean",1],poverty:["poverty",0],gini:["gini",0]};
+var st={bands:M.default_bands.slice(),w:Object.assign({},M.default_weights),min:M.min_pop,state:"All",sel:null,q:"",sort:"score",dir:-1};
+function $(i){return document.getElementById(i)}
+function fmt(n){return n==null?"n/a":Math.round(n).toLocaleString("en-MY")}
+function pr(vals){var ok=vals.filter(function(v){return v!=null&&!isNaN(v)});return vals.map(function(v){if(v==null||isNaN(v))return 50;var l=0,e=0;ok.forEach(function(x){if(x<v)l++;else if(x===v)e++});return(l+.5*e)/ok.length*100})}
+function compute(){
+ var rows=R.map(function(r){var t=0;st.bands.forEach(function(b){t+=r.bands[b]});return Object.assign({},r,{target:t})}).filter(function(r){return r.target>=st.min});
+ var tot=0;for(var k in st.w)tot+=st.w[k];tot=tot||1;
+ rows.forEach(function(r){r.score=0});
+ for(var key in KEY){var col=KEY[key][0],hi=KEY[key][1];var p=pr(rows.map(function(r){return r[col]}));rows.forEach(function(r,i){r.score+=st.w[key]*(hi?p[i]:100-p[i])})}
+ rows.forEach(function(r){r.score/=tot});
+ rows.sort(function(a,b){return b.score-a.score});rows.forEach(function(r,i){r.rank=i+1});
+ return rows}
+function render(){
+ var all=compute(),rows=all.filter(function(r){return st.state==="All"||r.state===st.state});
+ rows.forEach(function(r,i){r.srank=i+1});
+ var top=rows.slice(0,12);
+ $("bars").innerHTML=top.length?top.map(function(r){return '<div class="bar" data-d="'+r.district+'"><span class="n">'+r.srank+'. '+r.district+'</span><span class="t"><i style="width:'+r.score.toFixed(1)+'%"></i></span><b>'+r.score.toFixed(0)+'</b></div>'}).join(""):'<p class="mut">No district meets the minimum. Lower it.</p>';
+ var q=st.q.toLowerCase(),tr=rows.filter(function(r){return!q||(r.district+" "+r.state).toLowerCase().indexOf(q)>-1});
+ var f={score:function(r){return r.score},district:function(r){return r.district},state:function(r){return r.state},target:function(r){return r.target},income_median:function(r){return r.income_median||0},expenditure_mean:function(r){return r.expenditure_mean||0},poverty:function(r){return r.poverty==null?-1:r.poverty}}[st.sort];
+ tr.sort(function(a,b){var x=f(a),y=f(b);return(x>y?1:x<y?-1:0)*st.dir});
+ var H=[["district","District"],["state","State"],["score","Score"],["target","Target pop."],["income_median","Median income (RM)"],["expenditure_mean","Spend (RM)"],["poverty","Poverty"]];
+ $("tbl").innerHTML="<thead><tr>"+H.map(function(h){return'<th data-s="'+h[0]+'">'+h[1]+(st.sort===h[0]?(st.dir<0?" ▼":" ▲"):"")+'</th>'}).join("")+"</tr></thead><tbody>"+tr.map(function(r){return'<tr data-d="'+r.district+'" class="'+(st.sel===r.district?"sel":"")+'"><td>'+r.district+'</td><td>'+r.state+'</td><td>'+r.score.toFixed(0)+'</td><td>'+fmt(r.target)+'</td><td>'+fmt(r.income_median)+'</td><td>'+fmt(r.expenditure_mean)+'</td><td>'+(r.poverty==null?"n/a":(r.poverty*100).toFixed(1)+"%")+'</td></tr>'}).join("")+"</tbody>";
+ var s=all.filter(function(r){return r.district===st.sel})[0],raw=R.filter(function(r){return r.district===st.sel})[0];
+ if(raw){$("dt").textContent=raw.district+", "+raw.state;var sc=s?'<b>#'+s.rank+' of '+all.length+'</b>Rank (score '+s.score.toFixed(0)+')':'<b>Below minimum</b>Not ranked (too few target customers)';
+  $("detail").innerHTML='<div class="det"><div>'+sc+'</div><div><b>'+fmt(raw.pop)+'</b>Total population</div><div><b>'+fmt(st.bands.reduce(function(a,b){return a+raw.bands[b]},0))+'</b>Target customers</div><div><b>RM'+fmt(raw.income_median)+'</b>Median household income</div><div><b>RM'+fmt(raw.expenditure_mean)+'</b>Avg household spending</div><div><b>'+(raw.poverty==null?"n/a":(raw.poverty*100).toFixed(1)+"%")+'</b>Poverty rate</div></div>'}
+ $("minv").textContent=fmt(st.min);$("minpop").value=st.min}
+function init(){
+ $("find").innerHTML=D.findings.map(function(t){return"<div>"+t+"</div>"}).join("");
+ $("py").textContent=M.pop_year;$("iy").textContent=M.income_year;
+ var ph="";Object.keys(PRESETS).forEach(function(k,i){ph+='<button type="button" data-p="'+k+'" class="'+(i===0?"on":"")+'">'+k+'</button>'});$("presets").innerHTML=ph;
+ $("bands").innerHTML=M.bands.map(function(b){return'<label><input type="checkbox" value="'+b+'"'+(st.bands.indexOf(b)>-1?" checked":"")+'> '+b+'</label>'}).join("");
+ $("weights").innerHTML=Object.keys(LABEL).map(function(k){return'<div class="sl"><label><span>'+LABEL[k]+'</span><b id="wv-'+k+'">'+st.w[k]+'</b></label><input type="range" min="0" max="100" step="5" data-w="'+k+'" value="'+st.w[k]+'"></div>'}).join("");
+ var states=["All"].concat(Array.from(new Set(R.map(function(r){return r.state}))).filter(Boolean).sort());$("state").innerHTML=states.map(function(s){return"<option>"+s+"</option>"}).join("");
+ $("minpop").max=Math.max(50000,Math.round(R.reduce(function(a,r){return Math.max(a,r.pop)},0)/2/5000)*5000);
+ document.addEventListener("input",function(e){var t=e.target;
+  if(t.dataset.w){st.w[t.dataset.w]=+t.value;$("wv-"+t.dataset.w).textContent=t.value;clearPreset()}
+  else if(t.id==="minpop"){st.min=+t.value}
+  else if(t.id==="q"){st.q=t.value}
+  else if(t.closest&&t.closest("#bands")){st.bands=Array.from(document.querySelectorAll("#bands input:checked")).map(function(i){return i.value});if(!st.bands.length){t.checked=true;st.bands=[t.value]}clearPreset()}
+  render()});
+ $("state").addEventListener("change",function(e){st.state=e.target.value;render()});
+ document.addEventListener("click",function(e){var t=e.target;
+  var p=t.closest("[data-p]");if(p){var c=PRESETS[p.dataset.p];st.bands=c.bands.slice();st.w=Object.assign({},c.w);
+   document.querySelectorAll("#bands input").forEach(function(i){i.checked=st.bands.indexOf(i.value)>-1});
+   document.querySelectorAll("[data-w]").forEach(function(i){i.value=st.w[i.dataset.w];$("wv-"+i.dataset.w).textContent=st.w[i.dataset.w]});
+   document.querySelectorAll("#presets button").forEach(function(b){b.classList.toggle("on",b===p)});render();return}
+  var d=t.closest("[data-d]");if(d){st.sel=d.dataset.d;render();return}
+  var h=t.closest("th[data-s]");if(h){var k=h.dataset.s;st.dir=st.sort===k?-st.dir:(k==="district"||k==="state"?1:-1);st.sort=k;render()}});
+ $("theme").addEventListener("click",function(){var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("mep-theme",n)}catch(e){}});
+ render()}
+function clearPreset(){document.querySelectorAll("#presets button").forEach(function(b){b.classList.remove("on")})}
+init();
+window.__score=compute;window.__st=st;
+})();
+</script>
+</body>
+</html>
