@@ -6,7 +6,7 @@ This project answers that with official Department of Statistics Malaysia (DOSM)
 
 **Live page:** https://dan1elhak1m.github.io/malaysia-expansion-planner/ (after you deploy, see below)
 
-<!-- Add a screenshot after you build: ![Preview](preview.png) -->
+[Preview](docs/preview.png)
 
 ## The business problem
 
