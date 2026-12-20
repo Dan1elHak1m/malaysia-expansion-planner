@@ -4,7 +4,7 @@ A retail or F&B chain wants to open its next branch in Malaysia. **Which of the 
 
 This project answers that with official Department of Statistics Malaysia (DOSM) open data. It scores every district and lets you change the customer type and what matters, and the ranking updates live.
 
-**Live page:** https://dan1elhak1m.github.io/malaysia-expansion-planner/ (after you deploy, see below)
+**Live page:** https://dan1elhak1m.github.io/malaysia-expansion-planner/ 
 
 ![Preview](docs/preview.png)
 
