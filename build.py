@@ -1,4 +1,4 @@
-"""Build docs/index.html: python build.py [--fetch]"""
+"""Build index.html (the file GitHub Pages serves): python build.py [--fetch]"""
 import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
@@ -12,8 +12,7 @@ def main():
     payload = analysis.build_payload()
     html = (ROOT / "src" / "template.html").read_text(encoding="utf-8")
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    out = ROOT / "docs" / "index.html"
-    out.parent.mkdir(exist_ok=True)
+    out = ROOT / "index.html"
     out.write_text(html.replace("__DATA__", data), encoding="utf-8")
     m = payload["meta"]
     print(f"built {out}  ({m['districts']} districts, population {m['pop_year']}, income {m['income_year']}, name match {m['match_rate']:.0%})")

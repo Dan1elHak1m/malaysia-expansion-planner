@@ -6,7 +6,7 @@ This project answers that with official Department of Statistics Malaysia (DOSM)
 
 **Live page:** https://dan1elhak1m.github.io/malaysia-expansion-planner/ (after you deploy, see below)
 
-<!-- Add a screenshot after you build: ![Preview](docs/preview.png) -->
+<!-- Add a screenshot after you build: ![Preview](preview.png) -->
 
 ## The business problem
 
@@ -23,7 +23,7 @@ OpenDOSM parquet  ->  pandas (src/analysis.py)  ->  JSON inside docs/index.html 
 1. `src/fetch.py` downloads `population_district` (age groups by district) and `hies_district` (income, spending, poverty, inequality by district).
 2. `src/analysis.py` groups ages into 15-24, 25-39, 40-59 and 60+, merges the two tables by district name, and checks that at least 85% of districts match.
 3. Each of five signals becomes a 0 to 100 rank against all other districts: target customers, median household income, household spending, low poverty, low inequality. The score is the weighted average.
-4. `build.py` writes one self-contained `docs/index.html`. The same scoring rules run in the page's JavaScript.
+4. `build.py` writes one self-contained `index.html`. The same scoring rules run in the page's JavaScript.
 5. `tests/` checks the age grouping, unit conversion, merge guard, ranking maths and that weights change the winner.
 
 ## Limits (be honest about them)
@@ -43,7 +43,7 @@ python -m pytest -q tests
 python build.py --fetch
 ```
 
-Then open `docs\index.html` in your browser.
+Then open `index.html` (in the project's main folder) in your browser. This is the file GitHub Pages shows.
 
 ## Put it on GitHub and get a live link
 
@@ -57,7 +57,7 @@ git branch -M main
 git remote add origin https://github.com/Dan1elHak1m/malaysia-expansion-planner.git
 git push -u origin main
 ```
-3. Repository > **Settings > Pages** > Deploy from a branch > `main` > folder `/docs` > Save.
+3. Repository > **Settings > Pages** > Deploy from a branch > `main` > folder `/ (root)` > Save.
 4. If you did not run `python build.py --fetch` before pushing: **Actions** tab > "Refresh data and rebuild page" > **Run workflow**. Wait for the green tick. The page is built on GitHub's servers with the real data.
 5. Open https://dan1elhak1m.github.io/malaysia-expansion-planner/
 6. On the repository page click the gear next to **About** and paste that link into **Website**. Your portfolio then shows a Live demo button automatically.
